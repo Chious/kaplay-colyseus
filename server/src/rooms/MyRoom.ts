@@ -1,14 +1,30 @@
 import { Room, Client } from "@colyseus/core";
 import { MyRoomState, Player } from "./schema/MyRoomState";
+import { GAME_HEIGHT, GAME_WIDTH } from "../global";
 
 // list of avatars
-const avatars = ['glady', 'dino', 'bean', 'bag', 'btfly', 'bobo', 'ghostiny', 'ghosty', 'mark'];
+const avatars = [
+  "glady",
+  "dino",
+  "bean",
+  "bag",
+  "btfly",
+  "bobo",
+  "ghostiny",
+  "ghosty",
+  "mark",
+];
 
 export class MyRoom extends Room {
   maxClients = 4;
   state = new MyRoomState();
 
-  onCreate (options: any) {
+  teamPlayersCount(team: "left" | "right" = "left") {
+    return [...this.state.players.values()].filter((p) => p.team == team)
+      .length;
+  }
+
+  onCreate(options: any) {
     this.onMessage("move", (client, message) => {
       const player = this.state.players.get(client.sessionId);
       player.x = message.x;
@@ -22,10 +38,11 @@ export class MyRoom extends Room {
     });
   }
 
-  onJoin (client: Client, options: any) {
+  onJoin(client: Client, options: any) {
     console.log(client.sessionId, "joined!");
 
     const player = new Player();
+    player.team = this.state.players.size % 2 ? "right" : "left";
     player.x = Math.floor(Math.random() * 400);
     player.y = Math.floor(Math.random() * 400);
     player.sessionId = client.sessionId;
@@ -35,7 +52,7 @@ export class MyRoom extends Room {
     this.state.players.set(client.sessionId, player);
   }
 
-  onLeave (client: Client, consented: boolean) {
+  onLeave(client: Client, consented: boolean) {
     console.log(client.sessionId, "left!");
 
     this.state.players.delete(client.sessionId);
@@ -44,5 +61,4 @@ export class MyRoom extends Room {
   onDispose() {
     console.log("room", this.roomId, "disposing...");
   }
-
 }
