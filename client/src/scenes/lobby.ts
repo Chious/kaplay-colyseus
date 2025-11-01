@@ -8,11 +8,13 @@ import type {
   Player,
 } from "../../../server/src/rooms/schema/MyRoomState";
 import puck from "../objs/puck";
+import score from "../objs/score";
 
 export function createLobbyScene() {
   k.scene("lobby", (room: Room<MyRoomState>) => {
     k.add(playground());
     k.add(puck(room));
+    k.add(score(room));
 
     const $ = getStateCallbacks(room);
 

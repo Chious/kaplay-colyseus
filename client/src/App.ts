@@ -9,6 +9,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from "./global";
 export const k = kaplay({
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
+  font: "happy-o",
   letterbox: true,
   pixelDensity: Math.min(window.devicePixelRatio, 2), // crispier on phones
   background: "8db7ff",
@@ -18,8 +19,10 @@ export const k = kaplay({
 createLobbyScene();
 
 async function main() {
+  await k.loadBitmapFont("happy-o", "./assets/happy-o.png", 31, 39);
+
   const text = k.add([
-    k.text("Joining room ..."),
+    k.text("Joining room ...", { size: 28 }),
     k.pos(k.center()),
     k.anchor("center"),
   ]);
