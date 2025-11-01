@@ -54,6 +54,7 @@ export default (room: Room<MyRoomState>) => [
       });
 
       this.onCollide("boundary", () => {
+        k.play("hit");
         k.shake(2);
       });
 
