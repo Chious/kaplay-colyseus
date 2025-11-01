@@ -107,6 +107,7 @@ export function onLocalPlayerCreated(
 
   // save mouse pos locally
   let mousePos = playerObj.startPos;
+  let touchPos = playerObj.startPos;
   const [moveMinX, moveMaxX] = playerObj.moveMinMax.x;
   const [moveMinY, moveMaxY] = playerObj.moveMinMax.y;
 
@@ -134,4 +135,10 @@ export function onLocalPlayerCreated(
   };
 
   k.onMouseMove(move);
+
+  k.onTouchStart((pos) => (touchPos = pos));
+  k.onTouchMove((pos) => {
+    move(pos, pos.sub(touchPos).scale(window.devicePixelRatio), false);
+    touchPos = pos;
+  });
 }
