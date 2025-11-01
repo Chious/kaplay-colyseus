@@ -123,6 +123,14 @@ export function onLocalPlayerCreated(
     );
 
     room.send("move", mousePos);
+
+    room.onMessage("score", () => {
+      mousePos = playerObj.startPos;
+      playerObj.controllable = false;
+      room.send("move", mousePos);
+
+      k.wait(1.25, () => (playerObj.controllable = true));
+    });
   };
 
   k.onMouseMove(move);
