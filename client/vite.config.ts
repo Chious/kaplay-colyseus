@@ -11,7 +11,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/colyseus': {
-        target: 'http://localhost:2567',
+        target: process.env.DOCKER ? 'http://server:2567' : 'http://localhost:2567',
         changeOrigin: true,
         secure: false,
         ws: true,

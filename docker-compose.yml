@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: kaplay-colyseus-server
+    ports:
+      - "2567:2567"
+    volumes:
+      - ./server/src:/app/src
+      - ./server/tsconfig.json:/app/tsconfig.json
+      - ./server/package.json:/app/package.json
+      # Prevent node_modules from being overwritten
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+    networks:
+      - kaplay-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: kaplay-colyseus-client
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client/src:/app/src
+      - ./client/public:/app/public
+      - ./client/index.html:/app/index.html
+      - ./client/vite.config.ts:/app/vite.config.ts
+      - ./client/tsconfig.json:/app/tsconfig.json
+      - ./client/package.json:/app/package.json
+      # Prevent node_modules from being overwritten
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - DOCKER=true
+    depends_on:
+      - server
+    restart: unless-stopped
+    networks:
+      - kaplay-network
+
+networks:
+  kaplay-network:
+    driver: bridge
+
