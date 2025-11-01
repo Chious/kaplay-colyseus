@@ -1,6 +1,7 @@
 import { k } from "../App";
 
 import playground from "../objs/playground";
+import player from "../objs/player";
 import { getStateCallbacks, Room } from "colyseus.js";
 import type {
   MyRoomState,
@@ -17,8 +18,8 @@ export function createLobbyScene() {
     const spritesBySessionId: Record<string, any> = {};
 
     // listen when a player is added on server state
-    $(room.state).players.onAdd((player, sessionId) => {
-      spritesBySessionId[sessionId] = createPlayer(player);
+    $(room.state).players.onAdd(async (player, sessionId) => {
+      spritesBySessionId[sessionId] = await createPlayer(room, player);
     });
 
     // listen when a player is removed from server state
@@ -27,26 +28,13 @@ export function createLobbyScene() {
     });
 
     k.onClick(() => {
-      room.send("move", k.mousePos());
+      k.setCursorLocked(true);
     });
   });
 }
 
-function createPlayer(player: Player) {
-  k.loadSprite(player.avatar, `assets/${player.avatar}.png`);
-
-  // Add player sprite
-  const sprite = k.add([
-    k.sprite(player.avatar),
-    k.pos(player.x, player.y),
-    k.anchor("center"),
-    k.scale(0.5),
-  ]);
-
-  sprite.onUpdate(() => {
-    sprite.pos.x = k.lerp(sprite.pos.x, player.x, 12 * k.dt());
-    sprite.pos.y = k.lerp(sprite.pos.y, player.y, 12 * k.dt());
-  });
-
-  return sprite;
+async function createPlayer(room: Room<MyRoomState>, playerState: Player) {
+  await k.loadSprite(playerState.avatar, `assets/${playerState.avatar}.png`);
+  await k.getSprite(playerState.avatar);
+  return k.add(player(room, playerState));
 }
