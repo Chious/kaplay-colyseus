@@ -32,6 +32,68 @@ export default (room: Room<MyRoomState>) => [
       const $ = getStateCallbacks(room);
       const localPlayerId = room.sessionId;
 
+      // listen for score updates (only register once in add())
+      room.onMessage("score", async (score) => {
+        // reset puck physics
+        this.vel = k.vec2(0);
+        // ignore player collisions until we start new round
+        this.collisionIgnore.push("player");
+
+        // add some effects
+        if (score != "0:0") {
+          k.shake(10);
+          k.flash(k.getBackground() ?? k.WHITE, 0.25);
+          k.burp();
+        }
+
+        // scale out the puck before resetting it
+        await k.tween(
+          this.scale,
+          k.vec2(0),
+          0.25,
+          (v) => (this.scale = v),
+          k.easings.easeOutQuad
+        );
+        room.send("puck", startPos());
+        this.pos = startPos();
+
+        // scale it in after round starts and restore player collisions
+        k.wait(1, () => {
+          this.collisionIgnore = this.collisionIgnore.filter(
+            (c: string) => c != "player"
+          );
+          k.tween(
+            this.scale,
+            k.vec2(1),
+            0.25,
+            (v) => (this.scale = v),
+            k.easings.easeOutQuad
+          );
+        });
+      });
+
+      // listen for win events
+      room.onMessage("win", (winnerTeam: "left" | "right") => {
+        k.shake(15);
+        k.flash(k.getBackground() ?? k.WHITE, 0.5);
+        k.burp();
+
+        // Show win message
+        const winText = k.add([
+          k.text(`Team ${winnerTeam.toUpperCase()} Wins!`, { size: 48 }),
+          k.pos(k.center()),
+          k.anchor("center"),
+          k.color(winnerTeam === "left" ? k.BLUE : k.RED),
+          k.fixed(),
+          k.z(99999),
+        ]);
+
+        // Auto remove after 5 seconds
+        k.wait(5, () => {
+          k.destroy(winText);
+        });
+      });
+
       // scale the puck in
       // delay it if joining mid-game/resetting
       k.wait(room.state.puckX || room.state.puckX ? 1.25 : 0, () =>
@@ -53,15 +115,34 @@ export default (room: Room<MyRoomState>) => [
         this.applyImpulse(col.normal.scale(col.distance).scale(100));
       });
 
+      this.onCollide("player", (obj: GameObj) => {
+        if (obj.is("localPlayer")) return;
+
+        room.send("event", { name: "hit" });
+      });
+
       this.onCollide("boundary", () => {
-        k.play("hit");
+        if (room.state.lastHitBy != localPlayerId) return;
+
         k.shake(2);
+        k.play("hit");
+        room.send("event", {
+          name: "hit",
+          exceptLocal: true,
+          data: "boundary",
+        });
       });
 
       // reset velocity when lastHitBy changes as at this point the other player will only listen for the pos change
       $(room.state).listen("lastHitBy", (id) => {
         if (id == localPlayerId) return;
         this.vel = k.vec2(0);
+      });
+
+      // listen for hit events from other players (for sound/effects sync)
+      room.onMessage("event:hit", async (target) => {
+        k.play("hit");
+        if (target == "boundary") k.shake(2);
       });
 
       this.onCollide("net", async (net: GameObj) => {
@@ -78,45 +159,6 @@ export default (room: Room<MyRoomState>) => [
 
         room.send("goal", net.team);
         room.send("puck", startPos());
-
-        room.onMessage("score", async (score) => {
-          // reset puck physics
-          this.vel = k.vec2(0);
-          // ignore player collisions until we start new round
-          this.collisionIgnore.push("player");
-
-          // add some effects
-          if (score != "0:0") {
-            k.shake(10);
-            k.flash(k.getBackground() ?? k.WHITE, 0.25);
-            k.burp();
-          }
-
-          // scale out the puck before resetting it
-          await k.tween(
-            this.scale,
-            k.vec2(0),
-            0.25,
-            (v) => (this.scale = v),
-            k.easings.easeOutQuad
-          );
-          room.send("puck", startPos());
-          this.pos = startPos();
-
-          // scale it in after round starts and restore player collisions
-          k.wait(1, () => {
-            this.collisionIgnore = this.collisionIgnore.filter(
-              (c: string) => c != "player"
-            );
-            k.tween(
-              this.scale,
-              k.vec2(1),
-              0.25,
-              (v) => (this.scale = v),
-              k.easings.easeOutQuad
-            );
-          });
-        });
       });
 
       // update puck depending on authority/local player

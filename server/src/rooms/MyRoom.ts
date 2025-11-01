@@ -18,6 +18,7 @@ const avatars = [
 export class MyRoom extends Room {
   maxClients = 4;
   state = new MyRoomState();
+  WIN_SCORE = 5; // First team to reach this score wins
 
   teamPlayersCount(team: "left" | "right" = "left") {
     return [...this.state.players.values()].filter((p) => p.team == team)
@@ -46,13 +47,55 @@ export class MyRoom extends Room {
         this.state.rightScore
       ).toString().length;
 
-      this.broadcast(
-        "score",
-        `${String(this.state.leftScore).padStart(pad, "0")}:${String(
-          this.state.rightScore
-        ).padStart(pad, "0")}`
-      );
+      const scoreString = `${String(this.state.leftScore).padStart(
+        pad,
+        "0"
+      )}:${String(this.state.rightScore).padStart(pad, "0")}`;
+
+      // Broadcast score update to all clients
+      this.broadcast("score", scoreString);
+
+      // Check for win condition
+      if (this.state.leftScore >= this.WIN_SCORE) {
+        this.broadcast("win", "left");
+        // Reset scores for new game
+        setTimeout(() => {
+          this.state.leftScore = 0;
+          this.state.rightScore = 0;
+          this.broadcast("score", "0:0");
+        }, 5000);
+      } else if (this.state.rightScore >= this.WIN_SCORE) {
+        this.broadcast("win", "right");
+        // Reset scores for new game
+        setTimeout(() => {
+          this.state.leftScore = 0;
+          this.state.rightScore = 0;
+          this.broadcast("score", "0:0");
+        }, 5000);
+      }
     });
+
+    this.onMessage(
+      "event",
+      (
+        client,
+        {
+          name,
+          exceptLocal,
+          data,
+        }: {
+          name?: string;
+          exceptLocal?: boolean;
+          data?: any;
+        } = {}
+      ) => {
+        this.broadcast(
+          name ? `event:${name}` : "event",
+          data,
+          exceptLocal && { except: client }
+        );
+      }
+    );
 
     this.onMessage("type", (client, message) => {
       //
