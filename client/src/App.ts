@@ -3,9 +3,16 @@ import kaplay from "kaplay";
 import { colyseusSDK } from "./core/colyseus";
 import { createLobbyScene } from "./scenes/lobby";
 import type { MyRoomState } from "../../server/src/rooms/schema/MyRoomState";
+import { GAME_HEIGHT, GAME_WIDTH } from "./global";
 
 // Initialize kaplay
-export const k = kaplay({ background: "20252e" });
+export const k = kaplay({
+  width: GAME_WIDTH,
+  height: GAME_HEIGHT,
+  letterbox: true,
+  pixelDensity: Math.min(window.devicePixelRatio, 2), // crispier on phones
+  background: "8db7ff",
+});
 
 // Create all scenes
 createLobbyScene();

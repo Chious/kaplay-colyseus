@@ -1,10 +1,16 @@
 import { k } from "../App";
 
+import playground from "../objs/playground";
 import { getStateCallbacks, Room } from "colyseus.js";
-import type { MyRoomState, Player } from "../../../server/src/rooms/schema/MyRoomState";
+import type {
+  MyRoomState,
+  Player,
+} from "../../../server/src/rooms/schema/MyRoomState";
 
 export function createLobbyScene() {
   k.scene("lobby", (room: Room<MyRoomState>) => {
+    k.add(playground());
+
     const $ = getStateCallbacks(room);
 
     // keep track of player sprites
@@ -23,7 +29,6 @@ export function createLobbyScene() {
     k.onClick(() => {
       room.send("move", k.mousePos());
     });
-
   });
 }
 
@@ -35,7 +40,7 @@ function createPlayer(player: Player) {
     k.sprite(player.avatar),
     k.pos(player.x, player.y),
     k.anchor("center"),
-    k.scale(0.5)
+    k.scale(0.5),
   ]);
 
   sprite.onUpdate(() => {
