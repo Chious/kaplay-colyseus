@@ -2,7 +2,19 @@
 
 Boilerplate to quickstart a project using [KAPLAY](https://kaplayjs.com/) and [Colyseus](https://colyseus.io/) Multiplayer Framework.
 
-> This project was made for the first [KAJAM](https://itch.io/jam/kajam) + Colyseus challenge/collab.
+> This project was made for the first [KAJAM](https://itch.io/jam/kajam) + Colyseus challenge/collab
+
+> This project is tutorial from [How to make a multiplayer game with Colyseus and KAPLAY](https://kaplayjs.com/docs/guides/how-to-make-a-multiplayer-game-with-colyseus-and-kaplay/)
+
+## Running with Docker
+
+```bash
+docker compose up -d
+```
+
+and you would see both the client and the server running on the browser and the console.
+
+![Docker Compose Running](docker-compose-running.png)
 
 ## Running locally
 
